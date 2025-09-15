@@ -46,9 +46,9 @@
 
 ## 快速开始
 
-- 安装：[[Installation|安装]]
-- 配置：[[Configuration|配置]]
-- 命令集合：[[Commands|命令说明]]
+- 安装：[[QuickStart]]
+- 配置：[[Configuration]]
+- 命令集合：[[Commands]]
 
 ## 贡献
 
