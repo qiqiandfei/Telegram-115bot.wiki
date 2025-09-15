@@ -90,3 +90,5 @@ title_regular:
     pattern: ".+"
     specify_save_path:
 ```
+
+返回首页：[[Home]]

@@ -174,7 +174,7 @@ docker-compose up -d
 
 ## 相关链接
 
-- 命令说明：[[Commands|命令说明]]
-- 爬虫功能：[[Spiders|爬虫]]
+- 命令说明：[[Commands]]
+- 爬虫功能：[[Spiders]]
 
-返回首页：[[Home|首页]]
+返回首页：[[Home]]

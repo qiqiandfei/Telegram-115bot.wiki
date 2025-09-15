@@ -86,4 +86,4 @@ strm_root: /media/115
 
 使用方法： /q
 
-返回首页：[[Home|首页]]
+返回首页：[[Home]]
