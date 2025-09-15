@@ -1,4 +1,4 @@
-[[Home|首页]]
+[[Home]]
 * [[QuickStart]]
 * [[Commands]]
 * [[Spiders]]
