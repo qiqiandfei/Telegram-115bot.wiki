@@ -1,5 +1,5 @@
 ## ++++++++++++++！！！使用前必看！！！+++++++++++++++
-***v2.3.7版本以后不在支持Cookie的方式接入115，请自行申请appid！如无法申请成功，请自备access_token和refrech_token, 创建`115_tokens.json`文件，按以下json格式保存并放置到`/config`目录中！否则机器人将无法运行！***
+***v2.3.7版本以后不在支持Cookie的方式接入115，请自行申请appid！如无法申请成功，请自备access_token和refresh_token, 创建`115_tokens.json`文件，按以下json格式保存并放置到`/config`目录中！否则机器人将无法运行！***
 
 `115_tokens.json`
 ```json
