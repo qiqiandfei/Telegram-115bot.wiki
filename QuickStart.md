@@ -1,10 +1,5 @@
 ## ++++++++++++++！！！使用前必看！！！+++++++++++++++
-***v2.3.7版本以后不在支持Cookie的方式接入115，请自行申请appid！如无法申请成功，请自备access_token和refresh_token, 创建`115_tokens.json`文件，按以下json格式保存并放置到`/config`目录中！否则机器人将无法运行！***
-
-`115_tokens.json`
-```json
-{"access_token": "your_access_token", "refresh_token": "your_refresh_token"}
-```
+***v2.3.7版本以后不在支持Cookie的方式接入115，请自行申请appid！如无法申请成功，请参考配置文件，填写access_token和refresh_token否则机器人将无法运行！***
 ## ++++++++++++++！！！使用前必看！！！+++++++++++++++
 
 # 快速开始
@@ -76,9 +71,15 @@ tg_api_id: your_tg_api_id
 tg_api_hash: your_tg_api_hash
 
 ############################################115开放平台##################################
-# 115_app_id （必填）
+# 115_app_id 
 # 申请地址https://open.115.com/
+# 如已填写115_app_id, access_token,refresh_token可留空！
 115_app_id: your_115_app_id
+
+# 如没有115_app_id，请填写access_token和refresh_token！
+# 115_app_id和token不能同时为空！！！
+access_token: your_access_token
+refresh_token: your_refresh_token
 
 #############################################115离线下载设置#############################
 # 下载完成后自动删除文件夹中的广告文件
