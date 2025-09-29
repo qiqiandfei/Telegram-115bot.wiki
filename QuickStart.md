@@ -19,6 +19,10 @@ services:
     container_name: tg-bot-115
     environment:
       TZ: Asia/Shanghai
+      # 填写代理如果需要的话
+      # HTTP_PROXY: http://your_http_proxy:proxy_port
+      # HTTPS_PROXY: http://your_https_proxy:proxy_port
+      # NO_PROXY: localhost,127.0.0.1,::1  # 根据实际需要添加其他不需代理的地址
     image: qiqiandfei/115-bot:latest
     restart: unless-stopped
     volumes:
@@ -125,10 +129,17 @@ sehua_spider:
   enable: true
   # BaseUrl（留空默认永久地址）
   base_url: wtzs1.q28qe.net
-  # 支持爬取版块
+  # 支持爬取版块["国产原创", "亚洲无码原创", "亚洲有码原创", "高清中文字幕"]
+  # 至少填一个
   sections:
     - name: 国产原创
       save_path: /AV/涩花/国产原创
+  #  - name: 亚洲无码原创
+  #    save_path: /AV/涩花/亚洲无码原创
+  #  - name: 亚洲有码原创
+  #    save_path: /AV/涩花/亚洲有码原创
+  #  - name: 高清中文字幕
+  #    save_path: /AV/涩花/高清中文字幕
   # 通知我
   notify_me: true
   
