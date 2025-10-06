@@ -2,4 +2,5 @@
 * [[QuickStart]]
 * [[Commands]]
 * [[Spiders]]
+* [[VideoDownload]]
 * [[FQA]]
