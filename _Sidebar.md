@@ -1,7 +1,7 @@
 [[Home]]
 * [[QuickStart]]
 * [[Commands]]
-* [[Download]]
+* [[OfflineDownload]]
 * [[Spiders]]
 * [[VideoDownload]]
 * [[FQA]]
