@@ -36,16 +36,8 @@ pip install Telethon==1.40.0
 API_ID = 'your_api_id'  # 替换为你的API ID
 API_HASH = 'your_api_hash'  # 替换为你的API Hash
 
-
-if os.path.exists('user_session.session'):
-    print("Session file already exists.")
-else:
-    client = TelegramClient('user_session', API_ID, API_HASH)
-    if not os.path.exists('user_session.session'):
-        print("Session file created failed.")
-    else:
-        print("Session file created successfully.")
-        print("Session file path:", os.path.abspath('user_session.session'))
+async def create_telegram_session():
+    ......
 ```
 
 #### 2.3  运行脚本，会提示你输入手机号和验证码，使用Telegram查看消息获取验证码并填入
