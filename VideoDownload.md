@@ -16,9 +16,10 @@ tg_api_hash: your_tg_api_hash
 ```
 
 ### 2、通过独立脚本获取Session文件
-#### 2.1  下载项目中的`create_tg_session_file.py`文件到本地，安装Telethon依赖
+#### 2.1  下载项目中的`create_tg_session_file.py`文件到本地，安装Telethon，Socks依赖
 ```python
 pip install Telethon==1.40.0
+pip install PySocks==1.7.1
 ```
 #### 2.2  将第一步获取的“tg_api_id”和“tg_api_hash”填写到脚本中
 ```python
@@ -35,6 +36,16 @@ pip install Telethon==1.40.0
 # 获取地址：https://my.telegram.org/auth
 API_ID = 'your_api_id'  # 替换为你的API ID
 API_HASH = 'your_api_hash'  # 替换为你的API Hash
+
+# 配置代理可选
+PROXY = {
+    'proxy_type': 'socks5',  # 支持 socks5, socks4, http
+    'addr': '127.0.0.1',     # 代理地址
+    'port': 7890,            # 代理端口
+    'username': None,        # 用户名 (如果有)
+    'password': None,        # 密码 (如果有)
+    'rdns': True             # 是否在代理端解析域名 (建议 True)
+}
 
 async def create_telegram_session():
     ......
