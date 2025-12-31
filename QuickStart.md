@@ -19,31 +19,50 @@ services:
     container_name: tg-bot-115
     environment:
       TZ: Asia/Shanghai
-      # 填写代理如果需要的话
+      # 已有 FlareSolverr 服务的话取消注释并填写地址
+      # FLARESOLVERR_URL: http://your_server:8191
+      
+      # 浏览器初始化失败时尝试打开此选项，与下面的 chrome 服务配合使用
+      # REMOTE_SELENIUM_URL: http://chrome:4444/wd/hub
+      
+      # 填写代理如果需要的话(两个都要填)
+      # 带账号密码格式：http://user:pass@1.2.3.4:7890
+      # 不带账号密码格式：http://1.2.3.4:7890
       # HTTP_PROXY: http://your_http_proxy:proxy_port
       # HTTPS_PROXY: http://your_https_proxy:proxy_port
-      # NO_PROXY: localhost,127.0.0.1,::1  # 根据实际需要添加其他不需代理的地址
+      
+      # 根据实际需要添加其他不需代理的地址
+      # NO_PROXY: localhost,127.0.0.1,::1,chrome
     image: qiqiandfei/115-bot:latest
+    # 共享内存大小，防止浏览器崩溃，有条件可以多给点
+    shm_size: "2gb"
+    # 浏览器初始化失败时尝试打开此选项
+    privileged: True
     restart: unless-stopped
     volumes:
-      - /to/your/path/config:/config              # 配置目录
-      - /to/your/path/tmp:/tmp                    # 临时目录
-      - /to/your/path/media:/media                # 媒体目录
-      - /to/your/path/CloudNAS:/CloudNAS:rslave   # CloudDrive2挂载目录
-```
+      - /to/your/path/config:/config  # 配置目录
+      - /to/your/path/tmp:/tmp        # 临时目录
+      - /to/your/path/media:/media    # 媒体目录（软链目录）
+      - /to/your/path/CloudNAS:/CloudNAS:rslave # CD2挂载目录
 
-### 方式二：docker run
+  # 需要额外部署 FlareSolverr 服务时取消注释此部分
+  flaresolverr:
+    container_name: flaresolverr
+    environment:
+      - LOG_LEVEL=info
+      - TZ=Asia/Shanghai
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    restart: unless-stopped
 
-```bash
-docker run -d \
-  --name tg-bot-115 \
-  --restart unless-stopped \
-  -e TZ=Asia/Shanghai \
-  -v /path/to/config:/config \
-  -v /path/to/tmp:/tmp \
-  -v /path/to/media:/media \
-  -v /path/to/CloudNAS:/CloudNAS:rslave \
-  qiqiandfei/115-bot:latest
+  # 浏览器无法初始化成功的打开下面的注释，使用外部浏览器
+  # chrome:
+  #   image: selenium/standalone-chrome:143.0.7499.169-20251212
+  #   container_name: chrome-standalone
+  #   shm_size: "2gb" # 同样需要给够内存
+  #   restart: unless-stopped
+  #   environment:
+  #     - SE_NODE_MAX_SESSIONS=2
+  #     - SE_NODE_OVERRIDE_MAX_SESSIONS=true
 ```
 
 ## 2. 配置文件
@@ -53,24 +72,27 @@ docker run -d \
 ```yaml
 # Telegram-115Bot配置文件, 请检查所有必填项目，如不填会影响机器人正常运行
 
-############################################日志设置######################################
+############################################日志设置##################################
 # log_level （必填）
-# 日志级别: debug|info|warning|error|critical
+# 日志级别
+# debug|info|warning|error|critical
 log_level: info
-
 ############################################Telegram设置##################################
 # bot token （必填）
-# 机器人唯一Token，如果没有请找@BotFather创建
+# 机器人唯一Token，如果没有@BotFather创建
 bot_token: your_bot_token
 
 # allowed_user （必填）
 # 授权可以使用该bot的user_id，可以通过@getidsbot获取
+# 数字类型不要引号
 allowed_user: your_user_id
 
 # 机器人名称 例如：@your_bot_name 
-bote_name: "@your_bot_name"
+# 非必填，转存视频需要
+bot_name: "@your_bot_name"
 
 # telegram 的api信息 
+# 非必填，转存视频需要
 tg_api_id: your_tg_api_id
 tg_api_hash: your_tg_api_hash
 
@@ -85,27 +107,34 @@ tg_api_hash: your_tg_api_hash
 access_token: your_access_token
 refresh_token: your_refresh_token
 
-#############################################115离线下载设置#############################
+#############################################115离线下载设置###################################
 # 下载完成后自动删除文件夹中的广告文件
 clean_policy:
   # 是否开启自动清理 on: 开启 off: 关闭
+  # 当设置为off时，所有策略不会生效，默认为开启
   switch: "on"
   # 文件小于设置值则自动删除单位K,M,G
   less_than: 400M
 
 # 设置分类文件夹
+# 分类文件夹设置只针对离线任务，离线下载完成后，会弹出需要移动到的分类文件夹，可以设置多个
 category_folder:
-  # 电影下的分类目录
+  # 电影下的分类目录，不能修改
   - name: movies
+    # 选择保存目录的第一级分类目录，不建议修改
     display_name: 电影
+    # 一级分类目录(电影)下的二级分类，可按需修改或添加
     path_map:
+        # 显示名称，可按需修改
       - name: 外语电影
+        # 对应115上的完整路径，可以按需修改
         path: /影视/电影/外语电影
       - name: 华语电影
         path: /影视/电影/华语电影
       - name: 动画电影
         path: /影视/电影/动画电影
   # AV
+  # 结构与电影完全一致不再赘述
   - name: av
     display_name: AV
     path_map:
@@ -114,61 +143,94 @@ category_folder:
       - name: 祼の真
         path: /AV/无码
 
-#############################################AV日更###################################
+#############################################AV日更#######################################
+# 自动同步最新AV
 av_daily_update:
   # 是否开启日更功能
-  enable: true
+  enable: false
+  # 指定每天的同步时间(24h)建议设置为20:00
+  sync_time: 20:00
   # 离线到115的保存路径
   save_path: /AV/日更
   # 通知我
   notify_me: true
+  # 按年月整理，开启后会自动在保存目录创建年/月的文件夹
+  sort_by_year_month: false
 
 #############################################涩花Spider##################################
+# 每天凌晨开启爬虫，爬取前一天的数据并离线到115
 sehua_spider:
   # 是否开启涩花爬虫
-  enable: true
-  # BaseUrl（留空默认永久地址）
+  enable: false
+  # 指定每天的同步时间(24h)建议设置为03:00
+  # 默认同步前一天的数据，建议3点开更，避开凌晨高峰
+  # 如频繁触发CF盾，建议将时间改成白天，白天成功率高
+  sync_time: 03:00
+  # BaseUrl
+  # 涩花地址，建议填临时地址，速度快~
+  # 留空默认永久地址 www.sehuatang.net; www.sehuatang.org
   base_url: wtzs1.q28qe.net
-  # 支持爬取版块["国产原创", "亚洲无码原创", "亚洲有码原创", "高清中文字幕"]
+  # 支持爬取版块["国产原创", "亚洲无码原创", "亚洲有码原创", "高清中文字幕", "素人有码系列","4K原版","VR视频区","欧美无码"]
   # 至少填一个
   sections:
     - name: 国产原创
       save_path: /AV/涩花/国产原创
-  #  - name: 亚洲无码原创
-  #    save_path: /AV/涩花/亚洲无码原创
-  #  - name: 亚洲有码原创
-  #    save_path: /AV/涩花/亚洲有码原创
-  #  - name: 高清中文字幕
-  #    save_path: /AV/涩花/高清中文字幕
+#    - name: 亚洲无码原创
+#      save_path: /AV/涩花/亚洲无码原创
+#    - name: 亚洲有码原创
+#      save_path: /AV/涩花/亚洲有码原创
+#    - name: 高清中文字幕
+#      save_path: /AV/涩花/高清中文字幕
+#    - name: 素人有码系列
+#      save_path: /AV/涩花/素人有码
+#    - name: 4K原版
+#      save_path: /AV/涩花/4K原版
+#    - name: VR视频区
+#      save_path: /AV/涩花/VR视频区
+#    - name: 欧美无码
+#      save_path: /AV/涩花/欧美无码
+
   # 通知我
   notify_me: true
+  # 按年月整理，开启后会自动在保存目录创建年/月的文件夹
+  sort_by_year_month: false
   
 #############################################软链接设置####################################
 # strm可以极大地减小请求115的次数避免风控，建议开启
+# create_strm只针对通过“dl”命令下载的资源有效，不建议使用“dl”下载AV资源
+# AV资源建议使用“av”命令下载，并搭配第三方削刮工具(MDC-NG)自动生成软链，体验更好
+# 是否创建软链（非302）
 create_strm: true
 # CloudDrive2 挂载115的根目录
 mount_root: /CloudNAS/115
-# 软链接根目录，软链接目录可以看成是115挂载目录的镜像
+# 软链接根目录，软链接目录可以看成是115挂载目录的镜像，也是Emby设置媒体库的目录，需要挂载到容器
 strm_root: /media/115
 
 #############################################EMBY设置####################################
+# 有新资源入库时会同时Emby扫库，所有媒体库建议按“加入日期”到排序
 # EmbyServer地址 格式 http(s)://ip(域名):端口
 emby_server: http://your_emby_server:8096
 # Emby APIkey  Emby-->API秘钥-->新建
 api_key: your_api_key
 
 #############################################电影订阅####################################
-# 自动订阅https://nullbr.online/上的资源
+# 如果留空则无法通过“sm”命令订阅电影
+# 自动订阅https://nullbr.online/上的资源，有满足要求的自动离线到115
+# 自动订阅需要申请app_id，参考申请方法
+# https://nullbr.online/api?title=00.%F0%9F%93%A3api%E5%BC%80%E6%94%BE%E8%AE%A1%E5%88%92
 x_app_id: your_app_id
 x_api_key: your_api_key
-# 订阅条件
+# 订阅条件，全部满足才订阅
 sub_condition:
+  # 包含中字
   zh_cn: true
+  # Dolby Vision
   dolby_vision: false
+  # 分辨率优先级
   resolution_priority:
-    - 2106
+    - 2160
     - 1080
-###########################################Aria2########################################
+##########################################Aria2#######################################
 # 设置Aria2可选择将离线的影片推送到Aria2
 # 默认关闭
 aria2:
@@ -183,7 +245,17 @@ aria2:
   # Aria2 密钥
   rpc_secret: your_aria2_rpc_secret
   # 下载目录 (Aari2容器中的下载位置)
-  dowload_path: "/Downloads"
+  download_path: "/Downloads"
+  ##########################################AI#######################################
+# AI支持
+ai:
+  # 请求地址
+  api_url: https://api.siliconflow.cn/v1
+  # api_key
+  api_key: sk-xxxxxxxxxxxxxxxxxxx
+  # 模型
+  model: deepseek-ai/DeepSeek-V3.2
+
 ```
 
 ## 3. 启动服务
