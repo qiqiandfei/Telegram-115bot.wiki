@@ -45,6 +45,7 @@ strm_root: /media/115
 2. 为每个视频套上文件夹，这就是为什么视频文件要用真实的TMDB名称的原因！
 
 剩下的就交给Emby，你只要创建好媒体库，对应目录`/media/115/影视/电影/老电影`，它会帮你搞定剩下的一切！
+![alt text](images/emby_old_movie.png)
 
 我目前用的是302模式，通过emby2openlist反代，所以生成的软链长这样
 
