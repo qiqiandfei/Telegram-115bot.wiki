@@ -4,4 +4,5 @@
 * [[OfflineDownload]]
 * [[Spiders]]
 * [[VideoDownload]]
+* [[Sync]]
 * [[FQA]]
