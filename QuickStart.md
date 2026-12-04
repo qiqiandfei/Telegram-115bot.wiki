@@ -32,7 +32,7 @@ services:
       # HTTPS_PROXY: http://your_https_proxy:proxy_port
       
       # 根据实际需要添加其他不需代理的地址
-      # NO_PROXY: localhost,127.0.0.1,::1,chrome
+      # NO_PROXY: localhost,127.0.0.1,::1,chrome,flaresolverr
     image: qiqiandfei/115-bot:latest
     # 共享内存大小，防止浏览器崩溃，有条件可以多给点
     shm_size: "2gb"
@@ -96,6 +96,9 @@ bot_name: "@your_bot_name"
 tg_api_id: your_tg_api_id
 tg_api_hash: your_tg_api_hash
 
+############################################TMDBAPI设置##################################
+tmdb_api_key: your_tmdb_api_key
+
 ############################################115开放平台##################################
 # 115_app_id 
 # 申请地址https://open.115.com/
@@ -108,6 +111,11 @@ access_token: your_access_token
 refresh_token: your_refresh_token
 
 #############################################115离线下载设置###################################
+# 保存策略
+# ask_before_save: 每次保存前询问目录
+# use_previous_by_default: 自动复用上一次保存目录
+save_strategy: ask_before_save
+
 # 下载完成后自动删除文件夹中的广告文件
 clean_policy:
   # 是否开启自动清理 on: 开启 off: 关闭
@@ -330,7 +338,38 @@ rsshub:
     # 按年月整理，开启后会自动在保存目录创建年月的文件夹
     sort_by_year_month: false
 
+######################################离线保护#######################################
+# 只限制自动任务；手动提交的离线任务不受影响
+offline_protection:
+  # 是否启用离线保护
+  enable: true
+  # 预留离线额度百分比，默认 10
+  reserve_quota: 10
+  # 115 任务持续未完成多久后视为挂起，默认 24 小时
+  hard_timeout_hours: 24
+  # 删除挂起任务后的重试冷却时间，默认 12 小时
+  retry_cooldown_hours: 12
+  # 每个磁链最多自动提交次数，默认 2 次
+  max_submit_attempts: 2
+
 ```
+
+### 保存路径策略
+
+- `ask_before_save`：每次下载前选择保存目录。
+- `use_previous_by_default`：自动复用上一次保存目录；只有该目录仍存在于 `category_folder` 映射中时才会复用。
+
+### 离线额度保护
+
+保护开启后，自动任务会先检查剩余配额和 115 当前任务列表：
+
+- 低于预留额度时停止新的自动提交。
+- 相同磁链已存在时复用现有任务，不重复消耗额度。
+- 挂起任务超过 `hard_timeout_hours` 后清理，并按 `retry_cooldown_hours` 等待重试。
+- 同一磁链达到 `max_submit_attempts` 后进入 `/rl` 人工处理列表。
+- 批量磁力每批最多提交 100 条。
+
+手动离线不受这些自动保护限制。
 
 ## 3. 启动服务
 

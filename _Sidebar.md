@@ -6,3 +6,4 @@
 * [[VideoDownload]]
 * [[Sync]]
 * [[FQA]]
+* [[Update-v3.4.8|v3.4.8 更新说明]]
