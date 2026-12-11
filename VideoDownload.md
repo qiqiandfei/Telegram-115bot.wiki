@@ -1,7 +1,26 @@
 # 视频下载
 ***由于Telegram的机器人接口无法获取20MB以上的附件，所以下载视频需要借助Telegram客户端Session文件***
 
+## v3.5.0 Web 在线登录（推荐）
+
+Web 管理控制台已经内置 Telegram Session 登录流程。
+
+1. 先在配置中心填写 `tg_api_id`、`tg_api_hash` 和 `bot_name`，Bot 凭据修改后重启容器。
+2. 打开 Web 控制台的“Telegram 登录”页面。
+3. 输入国际格式手机号，例如 `+8613812345678`。
+4. 输入 Telegram 收到的验证码。
+5. 如果账号启用了两步验证，继续输入两步验证密码。
+6. 验证全部成功后会生成 `/config/user_session.session`。
+7. 重启容器，使运行中的 Telegram 用户客户端加载新 Session。
+
+验证码和两步验证密码不会写入配置、数据库、审计或运行日志。流程失败或取消不会覆盖已有 Session。页面还可以手动检查当前 Session 有效性；服务启动时会异步检查一次，结果缓存 24 小时。
+
+Web 控制台启用方法见：[[WebConsole]]。
+
 ## 获取Telegram客户端Session的方法
+
+以下脚本方式仍可作为离线备用方案。
+
 ### 1、申请Telegram API
 Telegram API 申请地址: [Telegram Development Platform](https://my.telegram.org/auth)
 

@@ -34,6 +34,8 @@ services:
       # 根据实际需要添加其他不需代理的地址
       # NO_PROXY: localhost,127.0.0.1,::1,chrome,flaresolverr
     image: qiqiandfei/115-bot:latest
+    ports:
+      - "8000:8000" # 启用 Web 控制台后访问
     # 共享内存大小，防止浏览器崩溃，有条件可以多给点
     shm_size: "2gb"
     # 浏览器初始化失败时尝试打开此选项
@@ -77,6 +79,14 @@ services:
 # 日志级别
 # debug|info|warning|error|critical
 log_level: info
+############################################Web控制台##################################
+# Web 控制台默认关闭；密码至少 10 个字符，且不要使用示例密码
+web_console:
+  enable: false
+  host: 0.0.0.0
+  port: 8000
+  username: admin
+  password: change_this_password
 ############################################Telegram设置##################################
 # bot token （必填）
 # 机器人唯一Token，如果没有@BotFather创建
@@ -156,8 +166,8 @@ category_folder:
 av_daily_update:
   # 是否开启日更功能
   enable: false
-  # 指定每天的同步时间(24h)建议设置为20:00
-  sync_time: "20:00"
+  # 标准 5 位 Cron（分 时 日 月 星期）；每天 20:00
+  cron: "0 20 * * *"
   # 离线到115的保存路径
   save_path: /AV/日更
   # 通知我
@@ -170,10 +180,10 @@ av_daily_update:
 sehua_spider:
   # 是否开启涩花爬虫
   enable: false
-  # 指定每天的同步时间(24h)建议设置为03:00
+  # 标准 5 位 Cron（分 时 日 月 星期）；每天 03:00
   # 默认同步前一天的数据，建议3点开更，避开凌晨高峰
   # 如频繁触发CF盾，建议将时间改成白天，白天成功率高
-  sync_time: "03:00"
+  cron: "0 3 * * *"
   # BaseUrl
   # 涩花地址，建议填临时地址，速度快~
   # 留空默认永久地址 www.sehuatang.net; www.sehuatang.org
@@ -386,17 +396,22 @@ docker-compose up -d
 1. 查看容器状态：`docker ps`
 2. 查看日志：`docker logs tg-bot-115`
 3. 在Telegram中发送 `/start` 测试机器人
+4. 如已启用 `web_console`，访问 `http://服务器地址:8000`
 
 ## 注意事项
 
 - 确保宿主机路径权限正确
 - 必填配置项务必填写，否则影响正常运行
 - CloudDrive2挂载目录根据实际情况调整
-- 配置修改后记得执行 `/reload` 命令重新加载
+- Web 控制台仅建议用于可信局域网；公网访问请通过带认证的 HTTPS 反向代理
+- 通过 Web 配置中心修改 Cron 会自动热重载；标记“需重启”的字段修改后需要重新创建容器
+- 手工修改配置后可执行 `/reload`；`sync_time` 仍兼容，但建议逐步迁移到 5 位 `cron`
 
 ## 相关链接
 
 - 命令说明：[[Commands]]
+- Web 管理控制台：[[WebConsole]]
+- v3.5.0 更新说明：[[Update-v3.5.0]]
 - 爬虫功能：[[Spiders]]
 
 返回首页：[[Home]]
